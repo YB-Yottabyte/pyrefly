@@ -1878,6 +1878,36 @@ foo(x=1, y="hello")
 }
 
 #[test]
+fn hover_shows_parameter_doc_for_init_subclass_keyword() {
+    let lib = r#"
+class Foo:
+    def __init_subclass__(cls, value: int) -> None:
+        """
+        Args:
+            value: documentation for value
+        """
+"#;
+    let code = r#"
+from lib import Foo
+
+class Plain: ...
+class Bar(Plain, Foo, value=1): ...
+#                     ^
+"#;
+    let report =
+        get_batched_lsp_operations_report(&[("main", code), ("lib", lib)], get_test_report);
+    assert!(
+        report.contains("(parameter) value: int"),
+        "Expected the parameter type, got: {report}"
+    );
+    assert!(
+        report.contains("**Parameter `value`**"),
+        "Expected parameter documentation, got: {report}"
+    );
+    assert!(report.contains("documentation for value"));
+}
+
+#[test]
 fn hover_shows_type_for_imported_keyword_argument() {
     let lib = r#"
 def foo(x: int, y: str) -> None: ...
