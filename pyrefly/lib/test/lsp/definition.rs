@@ -2227,7 +2227,7 @@ Definition Result:
 fn keyword_argument_test_init_subclass_inherited() {
     let base = r#"
 class Base:
-    def __init_subclass__(cls, value: int = 0, **kwargs) -> None:
+    def __init_subclass__(cls, value: int = 0, metaclass: object = None, **kwargs) -> None:
         pass
 "#;
     let code = r#"
@@ -2251,7 +2251,7 @@ class Child(Middle, value=1, other=2, metaclass=type):
 7 | class Child(Middle, value=1, other=2, metaclass=type):
                         ^
 Definition Result:
-3 |     def __init_subclass__(cls, value: int = 0, **kwargs) -> None:
+3 |     def __init_subclass__(cls, value: int = 0, metaclass: object = None, **kwargs) -> None:
                                    ^^^^^
 
 7 | class Child(Middle, value=1, other=2, metaclass=type):

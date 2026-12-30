@@ -3532,7 +3532,7 @@ Completion Results:
 }
 
 #[test]
-fn kwargs_completion_init_subclass_custom_metaclass() {
+fn kwargs_completion_init_subclass_metaclass() {
     let code = r#"
 class Meta(type):
     def __new__(mcs, name, bases, namespace, consumed: int = 0, **kwargs):
@@ -3543,8 +3543,14 @@ class Base(metaclass=Meta):
 
 class Inherited(Base, ): ...
 #                    ^
-class NoInitSubclass(metaclass=Meta, ): ...
-#                                   ^
+
+class Reserved:
+    def __init_subclass__(cls, metaclass: int = 0, value: int = 0) -> None: ...
+class Sub(Reserved, ): ...
+#                  ^
+def function(metaclass: int): ...
+function()
+#        ^
 "#;
     let report =
         get_batched_lsp_operations_report_allow_error(&[("main", code)], get_default_test_report());
@@ -3556,9 +3562,15 @@ class NoInitSubclass(metaclass=Meta, ): ...
 Completion Results:
 - (Variable) value=: int
 
-11 | class NoInitSubclass(metaclass=Meta, ): ...
-                                         ^
+14 | class Sub(Reserved, ): ...
+                        ^
 Completion Results:
+- (Variable) value=: int
+
+17 | function()
+              ^
+Completion Results:
+- (Variable) metaclass=: int
 "#
         .trim(),
         report.trim(),

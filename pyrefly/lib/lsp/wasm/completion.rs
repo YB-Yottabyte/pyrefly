@@ -498,6 +498,7 @@ impl Transaction<'_> {
             let class_name = Self::class_keyword_owner(&Ast::locate_node(module, position))?;
             self.init_subclass_signatures(handle, class_name)
         });
+        let is_class_definition = class_signatures.is_some();
         let (callables, parameter_docs) = if let Some(signatures) = class_signatures {
             let docs = self.parameter_documentation_for_signatures(handle, &signatures);
             (Some(signatures), Some(docs))
@@ -519,6 +520,10 @@ impl Transaction<'_> {
         // constructor — and inserting those would not parse.
         let mut push_kwarg_completion = |name: &Name, ty: &Type| {
             if !is_valid_identifier(name.as_str()) {
+                return;
+            }
+            // Python does not pass `metaclass` to `__init_subclass__`.
+            if is_class_definition && name == "metaclass" {
                 return;
             }
             let label = format!("{}=", name.as_str());

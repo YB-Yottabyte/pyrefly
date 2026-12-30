@@ -5678,6 +5678,15 @@ impl<'a> Transaction<'a> {
         position: TextSize,
     ) -> Result<(TextRange, ImportBehavior), RenameRefusal> {
         let identifier_context = self.identifier_at(handle, position);
+        // References leave out the keywords of class definitions, so a rename that starts from one
+        // would not edit it.
+        if let Some(IdentifierWithContext {
+            context: IdentifierContext::KeywordArgument(CalleeKind::ClassDefinition(_)),
+            ..
+        }) = identifier_context
+        {
+            return Err(RenameRefusal::NotRenamable);
+        }
         let symbol_literal_range = if identifier_context.is_none()
             && let Some(answers) = self.get_answers(handle)
         {
